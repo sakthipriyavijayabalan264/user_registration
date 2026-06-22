@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Hospital Management System</title>
+  <style>
+    body {margin:0;font-family:Arial,sans-serif;display:flex;height:100vh;}
+    aside {width:220px;background:#1B2A38;color:#fff;padding:1rem;}
+    aside h2 {font-size:1.2rem;margin-bottom:1rem;}
+    aside nav p {cursor:pointer;margin:0.5rem 0;}
+    aside nav p:hover {text-decoration:underline;}
+    main {flex:1;padding:2rem;background:#F6F3EC;overflow-y:auto;}
+    .card {background:#fff;padding:1rem;border-radius:8px;box-shadow:0 2px 6px rgba(0,0,0,0.1);margin-bottom:1rem;}
+    .stats {display:flex;gap:1rem;flex-wrap:wrap;}
+    .stats .card {flex:1 1 200px;text-align:center;}
+    form {background:#fff;padding:1rem;border-radius:8px;margin-bottom:1rem;}
+    form input, form select, form textarea {width:100%;padding:8px;margin:8px 0;border:1px solid #ccc;border-radius:4px;}
+    form button {background:#0188df;color:#fff;padding:10px 15px;border:none;border-radius:4px;cursor:pointer;}
+    form button:hover {background:#016bb5;}
+  </style>
+  <script>
+    let patientCount = 0;
+    let doctorCount = 0;
+    let criticalCount = 0;
+    let specialties = new Set();
+
+    function showView(viewId) {
+      document.querySelectorAll(".view").forEach(v => v.style.display = "none");
+      document.getElementById(viewId).style.display = "block";
+    }
+    window.onload = () => showView("overview");
+
+    function updateOverview() {
+      document.getElementById("patientCount").innerText = patientCount;
+      document.getElementById("criticalCount").innerText = criticalCount;
+      document.getElementById("doctorCount").innerText = doctorCount;
+      document.getElementById("specialtyCount").innerText = specialties.size;
+    }
+
+    function addPatient(event) {
+      event.preventDefault();
+      const name = document.getElementById("pname").value;
+      const age = document.getElementById("page").value;
+      const gender = document.getElementById("pgender").value;
+      const contact = document.getElementById("pcontact").value;
+      const address = document.getElementById("paddress").value;
+      const condition = document.getElementById("pcondition").value;
+
+      const patientList = document.getElementById("patient-list");
+      const card = document.createElement("div");
+      card.className = "card";
+      card.innerHTML = `<h3>${name}</h3>
+        <p>Age: ${age} | Gender: ${gender}</p>
+        <p>Contact: ${contact}</p>
+        <p>Address: ${address}</p>
+        <p>Condition: ${condition}</p>`;
+      patientList.appendChild(card);
+
+      patientCount++;
+      if (condition === "Critical") criticalCount++;
+      updateOverview();
+      event.target.reset();
+    }
+
+    function addDoctor(event) {
+      event.preventDefault();
+      const name = document.getElementById("dname").value;
+      const speciality = document.getElementById("dspeciality").value;
+      const contact = document.getElementById("dcontact").value;
+      const email = document.getElementById("demail").value;
+
+      const doctorList = document.getElementById("doctor-list");
+      const card = document.createElement("div");
+      card.className = "card";
+      card.innerHTML = `<h3>${name}</h3>
+        <p>Speciality: ${speciality}</p>
+        <p>Contact: ${contact}</p>
+        <p>Email: ${email}</p>`;
+      doctorList.appendChild(card);
+
+      doctorCount++;
+      specialties.add(speciality);
+      updateOverview();
+      event.target.reset();
+    }
+  </script>
+</head>
+<body>
+
+  <!-- Sidebar -->
+  <aside>
+    <h2>St. Camillus Ward</h2>
+    <nav>
+      <p onclick="showView('overview')">Overview</p>
+      <p onclick="showView('patients')">Patients</p>
+      <p onclick="showView('doctors')">Doctors</p>
+    </nav>
+  </aside>
+
+  <!-- Main content -->
+  <main>
+    <!-- Overview -->
+    <div id="overview" class="view">
+      <h1>Ward Overview</h1>
+      <div class="stats">
+        <div class="card">Patients on file: <span id="patientCount">0</span></div>
+        <div class="card">Critical cases: <span id="criticalCount">0</span></div>
+        <div class="card">Doctors on duty: <span id="doctorCount">0</span></div>
+        <div class="card">Specialties covered: <span id="specialtyCount">0</span></div>
+      </div>
+      <p>Use the Patients and Doctors tabs to register new records.</p>
+    </div>
+
+    <!-- Patients -->
+    <div id="patients" class="view" style="display:none;">
+      <h1>Patient Records</h1>
+      <form onsubmit="addPatient(event)">
+        <input type="text" id="pname" placeholder="Patient Name" required>
+        <input type="number" id="page" placeholder="Age" required>
+        <select id="pgender" required>
+          <option value="">Select Gender</option>
+          <option>Male</option>
+          <option>Female</option>
+          <option>Other</option>
+        </select>
+        <input type="text" id="pcontact" placeholder="Contact Number" required>
+        <textarea id="paddress" placeholder="Address"></textarea>
+        <select id="pcondition" required>
+          <option value="">Condition</option>
+          <option>Stable</option>
+          <option>Recovering</option>
+          <option>Critical</option>
+        </select>
+        <button type="submit">Add Patient</button>
+      </form>
+      <div id="patient-list"></div>
+    </div>
+
+    <!-- Doctors -->
+    <div id="doctors" class="view" style="display:none;">
+      <h1>Doctor Directory</h1>
+      <form onsubmit="addDoctor(event)">
+        <input type="text" id="dname" placeholder="Doctor Name" required>
+        <input type="text" id="dspeciality" placeholder="Speciality" required>
+        <input type="text" id="dcontact" placeholder="Contact Number" required>
+        <input type="email" id="demail" placeholder="Email" required>
+        <button type="submit">Add Doctor</button>
+      </form>
+      <div id="doctor-list"></div>
+    </div>
+  </main>
+
+</body>
+</html>
+

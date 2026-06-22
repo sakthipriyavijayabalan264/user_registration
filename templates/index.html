@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Simple Food Order</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f8f8f8;
+      margin: 20px;
+    }
+    h2 {
+      text-align: center;
+      color: #333;
+    }
+    .menu-container {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 20px;
+    }
+    .menu-item {
+      background: #fff;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      width: 200px;
+      text-align: center;
+      padding: 15px;
+      box-shadow: 2px 2px 8px rgba(0,0,0,0.1);
+    }
+    .menu-item img {
+      width: 150px;
+      height: 100px;
+      object-fit: cover;
+      border-radius: 5px;
+    }
+    .menu-item label {
+      display: block;
+      margin-top: 10px;
+      font-weight: bold;
+    }
+    input[type="number"] {
+      width: 60px;
+      text-align: center;
+      margin-top: 5px;
+    }
+    button {
+      display: block;
+      margin: 20px auto;
+      padding: 10px 20px;
+      background: #28a745;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+    button:hover {
+      background: #218838;
+    }
+  </style>
+</head>
+<body>
+  <h2>🍔 Simple Food Order</h2>
+  <form action="/order" method="POST">
+    <div class="menu-container">
+      <!-- Pizza -->
+      <div class="menu-item">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/a/a3/Eq_it-na_pizza-margherita_sep2005_sml.jpg" alt="Pizza">
+        <label>
+          <input type="checkbox" name="food" value="Pizza"> Pizza - ₹150
+        </label>
+        Quantity: <input type="number" name="qty_Pizza" value="1" min="1">
+      </div>
+
+      <!-- Burger -->
+      <div class="menu-item">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/0/0b/RedDot_Burger.jpg" alt="Burger">
+        <label>
+          <input type="checkbox" name="food" value="Burger"> Burger - ₹100
+        </label>
+        Quantity: <input type="number" name="qty_Burger" value="1" min="1">
+      </div>
+
+      <!-- Coffee -->
+      <div class="menu-item">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/4/45/A_small_cup_of_coffee.JPG" alt="Coffee">
+        <label>
+          <input type="checkbox" name="food" value="Coffee"> Coffee - ₹50
+        </label>
+        Quantity: <input type="number" name="qty_Coffee" value="1" min="1">
+      </div>
+    </div>
+    <button type="submit">Order Now</button>
+  </form>
+</body>
+</html>
+
+
+

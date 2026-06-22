@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>St. Camillus Hospital</title>
+  <style>
+    body {margin:0;font-family:Arial,sans-serif;height:100vh;}
+    header {background:#1B2A38;color:#fff;padding:1rem;text-align:center;}
+    aside {width:220px;background:#1B2A38;color:#fff;padding:1rem;float:left;height:100vh;}
+    aside h2 {font-size:1.2rem;margin-bottom:1rem;}
+    aside nav p {cursor:pointer;margin:0.5rem 0;}
+    aside nav p:hover {text-decoration:underline;}
+    main {margin-left:220px;padding:2rem;background:#F6F3EC;height:100vh;overflow-y:auto;}
+    .card {background:#fff;padding:1rem;border-radius:8px;box-shadow:0 2px 6px rgba(0,0,0,0.1);margin-bottom:1rem;}
+    form {background:#fff;padding:1rem;border-radius:8px;margin-bottom:1rem;}
+    form input, form select, form textarea {width:100%;padding:8px;margin:8px 0;border:1px solid #ccc;border-radius:4px;}
+    form button {background:#0188df;color:#fff;padding:10px 15px;border:none;border-radius:4px;cursor:pointer;}
+    form button:hover {background:#016bb5;}
+    .hidden {display:none;}
+    .actions {margin-top:8px;}
+    .actions button {margin-right:10px;}
+  </style>
+  <script>
+    function showView(viewId) {
+      document.querySelectorAll(".view").forEach(v => v.style.display = "none");
+      document.getElementById(viewId).style.display = "block";
+    }
+    window.onload = () => showView("login");
+
+    function toggleForm(formId) {
+      const form = document.getElementById(formId);
+      form.style.display = (form.style.display === "none" || form.style.display === "") ? "block" : "none";
+    }
+
+    function confirmDelete(url) {
+      if (confirm("Are you sure you want to delete this record?")) {
+        window.location.href = url;
+      }
+    }
+
+    function login(type) {
+      if(type === 'patient') showView('patients');
+      else if(type === 'doctor') showView('doctors');
+    }
+  </script>
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <h1>St. Camillus Hospital Management System</h1>
+  </header>
+
+  <!-- Sidebar -->
+  <aside>
+    <h2>Navigation</h2>
+    <nav>
+      <p onclick="showView('home')">Home</p>
+      <p onclick="showView('patients')">Patients</p>
+      <p onclick="showView('doctors')">Doctors</p>
+      <p onclick="showView('overview')">Overview</p>
+    </nav>
+  </aside>
+
+  <!-- Main content -->
+  <main>
+    <!-- Login -->
+    <div id="login" class="view">
+      <h2>Login</h2>
+      <form>
+        <select onchange="login(this.value)">
+          <option value="">Select Login Type</option>
+          <option value="patient">Patient Login</option>
+          <option value="doctor">Doctor Login</option>
+        </select>
+      </form>
+    </div>
+
+    <!-- Home -->
+    <div id="home" class="view hidden">
+      <h2>Welcome to St. Camillus Hospital</h2>
+      <p>Please use the sidebar to navigate between Patients, Doctors, and Overview.</p>
+    </div>
+
+    <!-- Patients -->
+    <div id="patients" class="view hidden">
+      <h2>Patient Records</h2>
+      <form action="/add_patient" method="POST">
+        <input type="text" name="pname" placeholder="Patient Name" required>
+        <input type="number" name="page" placeholder="Age" required>
+        <select name="pgender" required>
+          <option value="">Select Gender</option>
+          <option>Male</option>
+          <option>Female</option>
+          <option>Other</option>
+        </select>
+        <input type="text" name="pcontact" placeholder="Contact Number" required>
+        <textarea name="paddress" placeholder="Address"></textarea>
+        <input type="text" name="disease" placeholder="Disease / Condition" required>
+        <button type="submit">Add Patient</button>
+      </form>
+
+      {% for p in patients %}
+      <div class="card">
+        <h3>{{ p.name }}</h3>
+        <p>Age: {{ p.age }} | Gender: {{ p.gender }}</p>
+        <p>Disease: {{ p.disease }}</p>
+        <p>Contact: {{ p.contact }}</p>
+        <div class="actions">
+          <button onclick="toggleForm('patient-form-{{ p.id }}')">Update</button>
+          <button onclick="confirmDelete('/delete_patient/{{ p.id }}')">Delete</button>
+        </div>
+        <form id="patient-form-{{ p.id }}" class="hidden" action="/update_patient/{{ p.id }}" method="POST">
+          <input type="text" name="pname" value="{{ p.name }}" required>
+          <input type="number" name="page" value="{{ p.age }}" required>
+          <input type="text" name="pgender" value="{{ p.gender }}" required>
+          <input type="text" name="pcontact" value="{{ p.contact }}" required>
+          <input type="text" name="disease" value="{{ p.disease }}" required>
+          <button type="submit">Save</button>
+          <button type="button" onclick="toggleForm('patient-form-{{ p.id }}')">Cancel</button>
+        </form>
+      </div>
+      {% endfor %}
+    </div>
+
+    <!-- Doctors -->
+    <div id="doctors" class="view hidden">
+      <h2>Doctor Directory</h2>
+      <form action="/add_doctor" method="POST">
+        <input type="text" name="dname" placeholder="Doctor Name" required>
+        <input type="text" name="dspeciality" placeholder="Speciality" required>
+        <input type="text" name="dcontact" placeholder="Contact Number" required>
+        <input type="email" name="demail" placeholder="Email" required>
+        <button type="submit">Add Doctor</button>
+      </form>
+
+      {% for d in doctors %}
+      <div class="card">
+        <h3>{{ d.name }}</h3>
+        <p>Speciality: {{ d.speciality }}</p>
+        <p>Contact: {{ d.contact }}</p>
+        <p>Email: {{ d.email }}</p>
+        <div class="actions">
+          <button onclick="toggleForm('doctor-form-{{ d.id }}')">Update</button>
+          <button onclick="confirmDelete('/delete_doctor/{{ d.id }}')">Delete</button>
+        </div>
+        <form id="doctor-form-{{ d.id }}" class="hidden" action="/update_doctor/{{ d.id }}" method="POST">
+          <input type="text" name="dname" value="{{ d.name }}" required>
+          <input type="text" name="dspeciality" value="{{ d.speciality }}" required>
+          <input type="text" name="dcontact" value="{{ d.contact }}" required>
+          <input type="email" name="demail" value="{{ d.email }}" required>
+          <button type="submit">Save</button>
+          <button type="button" onclick="toggleForm('doctor-form-{{ d.id }}')">Cancel</button>
+        </form>
+      </div>
+      {% endfor %}
+    </div>
+
+    <!-- Overview -->
+    <div id="overview" class="view hidden">
+      <h2>Hospital Overview</h2>
+      <div class="card">Total Patients: {{ patient_count }}</div>
+      <div class="card">Critical Cases: {{ critical_count }}</div>
+      <div class="card">Doctors on Duty: {{ doctor_count }}</div>
+      <div class="card">Specialties Covered: {{ specialty_count }}</div>
+    </div>
+  </main>
+</body>
+</html>

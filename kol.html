@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <title>food order website</title>
+    <style>
+      h1{text-align: center;color: rgb(233, 135, 60);}
+      menu{display: flex;justify-content: space-around;margin: 40px;padding:40px; background-color: rgb(233, 135, 60);border-radius: 20px;}
+      body{text-align: center; display: block;}
+      button{color: black;background:green ;}
+      table{ padding:10px;margin-left:130px;color: aqua}
+      th,tr{padding: 10px;border: 5px solid black;}
+      th{background:blue;}
+    </style>
+  </head>
+  <body>
+    <h1>🍽️ sakthi stal food</h1>
+    <form class="order"> 
+    <div class="menu">
+      <img src="txt.jpg" height="150px" weight="180px">
+      
+      <h4><input type="checkbox" name="burgur" value="food">burgur-100 </h4>
+      quantity:<input type="number" name="quantity" min="1" max="100"><br><br>
+
+    </div>
+    <div class="menu">
+      <img src="txt.jpg" height="150px" weight="180px">
+      <h4><input type="checkbox" name="pizza" value="food">pizza-80 </h4>
+      quantity:<input type="number" name="quantity" min="1" max="100"><br><br>
+      
+    </div>
+    <div class="menu">
+      <img src="txt.jpg" height="150px" weight="180px">>
+      <h4><input type="checkbox" name="coffee" value="food">coffee-40 </h4> 
+      quantity:<input type="number" name="quantity" min="1" max="100"><br><br><br>
+      
+    </div>
+    <div class="box">
+       <button>order now</button>
+    </div>
+    </form>
+    
+  <h3 >current orders</h3>
+  <table id="orders table">
+    <thead>
+      <tr>
+        <th>id</th>
+        <th>item</th>
+        <th>quantity</th>
+        <th>totalamount</th>
+        <th>actions</th>
+
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+    <script>
+    async function loadOrders() {
+      const res = await fetch("/orders");
+      const orders = await res.json();
+      const tbody = document.querySelector("#ordersTable tbody");
+      tbody.innerHTML = "";
+      orders.forEach(order => {
+        const row = document.createElement("tr");
+        row.innerHTML = `
+          <td>${order.id}</td>
+          <td>${order.item}</td>
+          <td><input type="number" value="${order.quantity}" min="1" id="qty_${order.id}"></td>
+          <td>₹${order.total}</td>
+          <td>
+            <button class="update-btn" onclick="updateOrder(${order.id})">Update</button>
+            <button class="delete-btn" onclick="deleteOrder(${order.id})">Delete</button>
+          </td>
+        `;
+        tbody.appendChild(row);
+      });
+    }
+
+    document.getElementById("orderForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const formData = new FormData(e.target);
+      await fetch("/order", { method: "POST", body: formData });
+      loadOrders();
+    });
+
+    async function updateOrder(id) {
+      const qty = document.getElementById(`qty_${id}`).value;
+      const formData = new FormData();
+      formData.append("quantity", qty);
+      await fetch(`/update/${id}`, { method: "POST", body: formData });
+      loadOrders();
+    }
+
+    async function deleteOrder(id) {
+      await fetch(`/delete/${id}`, { method: "POST" });
+      loadOrders();
+    }
+
+    loadOrders();
+  </script>
+  </body>
+</html>
